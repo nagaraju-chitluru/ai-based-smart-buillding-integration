@@ -1,0 +1,263 @@
+# Default configuration for Smart Building AI System
+
+# General settings
+general:
+  project_name: "Smart Building AI System"
+  version: "1.0.0"
+  debug: true
+  log_level: "INFO"
+
+# Data settings
+data:
+  data_dir: "datasets"
+  raw_dir: "datasets/raw"
+  processed_dir: "datasets/processed"
+  features_dir: "datasets/features"
+  splits_dir: "datasets/splits"
+  
+  # Dataset configurations
+  datasets:
+    abode:
+      name: "ABODE-Net Occupancy Detection"
+      description: "High-resolution electrical power consumption for occupancy detection"
+      features: ["power_consumption", "temperature", "humidity", "occupancy"]
+      
+    energy:
+      name: "Real-World Energy Management"
+      description: "6 years of building energy data"
+      features: ["hvac_energy", "lighting_energy", "total_energy", "outdoor_temp", "humidity", "occupancy"]
+      
+    thermal:
+      name: "Privacy-Preserving Occupancy Detection"
+      description: "Thermal sensor data from educational facility"
+      features: ["thermal_0" to "thermal_63", "occupancy"]
+      
+    security:
+      name: "Security Monitoring Data"
+      description: "Security and access control data"
+      features: ["access_events", "anomalies", "motion_detected", "door_open", "window_open", "security_score"]
+
+# Environment settings
+environments:
+  occupancy:
+    prediction_horizon: 24  # hours
+    reward_weights:
+      accuracy: 1.0
+      false_positive: -0.5
+      false_negative: -1.0
+      energy_efficiency: 0.3
+      
+  energy:
+    comfort_temp_range: [20, 24]  # Celsius
+    comfort_humidity_range: [40, 60]  # Percentage
+    max_energy_reduction: 0.3  # 30% max reduction
+    reward_weights:
+      energy_savings: 1.0
+      comfort_penalty: -0.5
+      occupancy_bonus: 0.3
+      stability_bonus: 0.2
+      
+  security:
+    security_threshold: 70.0
+    alert_threshold: 50.0
+    lockdown_threshold: 30.0
+    reward_weights:
+      threat_detection: 1.0
+      false_alarm_penalty: -0.3
+      missed_threat_penalty: -2.0
+      system_stability: 0.2
+      access_efficiency: 0.1
+      
+  integrated:
+    integration_weights:
+      occupancy: 0.3
+      energy: 0.4
+      security: 0.3
+    coordination_strategy: "weighted"
+    conflict_resolution: "priority"
+
+# Agent settings
+agents:
+  occupancy:
+    algorithm: "PPO"
+    policy: "MlpPolicy"
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 100
+    epsilon: 0.1
+    epsilon_decay: 0.995
+    epsilon_min: 0.01
+    model_params:
+      n_steps: 2048
+      batch_size: 64
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      
+  energy:
+    algorithm: "SAC"
+    policy: "MlpPolicy"
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 100
+    epsilon: 0.1
+    epsilon_decay: 0.995
+    epsilon_min: 0.01
+    model_params:
+      buffer_size: 100000
+      learning_starts: 1000
+      batch_size: 256
+      tau: 0.005
+      gamma: 0.99
+      train_freq: 1
+      gradient_steps: 1
+      
+  security:
+    algorithm: "PPO"
+    policy: "MlpPolicy"
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 100
+    epsilon: 0.1
+    epsilon_decay: 0.995
+    epsilon_min: 0.01
+    model_params:
+      n_steps: 2048
+      batch_size: 64
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      
+  integrated:
+    algorithm: "PPO"
+    policy: "MlpPolicy"
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 100
+    epsilon: 0.1
+    epsilon_decay: 0.995
+    epsilon_min: 0.01
+    model_params:
+      n_steps: 2048
+      batch_size: 64
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+
+# Training settings
+training:
+  total_timesteps: 10000
+  evaluation_episodes: 10
+  save_frequency: 1000
+  log_frequency: 100
+  reward_threshold: 100.0
+  
+  # Sub-agent training
+  sub_agent_timesteps: 5000
+  
+  # Early stopping
+  early_stopping:
+    enabled: true
+    patience: 1000
+    min_delta: 0.01
+
+# Model paths
+models:
+  base_dir: "models"
+  occupancy: "models/occupancy_agent"
+  energy: "models/energy_agent"
+  security: "models/security_agent"
+  integrated: "models/integrated_agent"
+
+# Logging settings
+logging:
+  log_dir: "logs"
+  occupancy: "logs/occupancy"
+  energy: "logs/energy"
+  security: "logs/security"
+  integrated: "logs/integrated"
+  
+  # TensorBoard
+  tensorboard:
+    enabled: true
+    log_dir: "logs/tensorboard"
+    update_freq: 100
+
+# Visualization settings
+visualization:
+  dashboard:
+    host: "127.0.0.1"
+    port: 8050
+    debug: true
+    update_interval: 5000  # milliseconds
+    
+  plots:
+    figure_size: [12, 8]
+    dpi: 100
+    style: "seaborn-v0_8"
+    color_palette: "husl"
+
+# Evaluation settings
+evaluation:
+  metrics:
+    occupancy:
+      - "accuracy"
+      - "precision"
+      - "recall"
+      - "f1_score"
+      - "false_positive_rate"
+      - "false_negative_rate"
+      
+    energy:
+      - "energy_savings"
+      - "comfort_score"
+      - "energy_efficiency"
+      - "total_energy_consumed"
+      - "avg_comfort_violation"
+      
+    security:
+      - "threats_detected"
+      - "false_alarms"
+      - "precision"
+      - "recall"
+      - "f1_score"
+      - "avg_response_time"
+      - "detection_rate"
+      
+    integrated:
+      - "mean_reward"
+      - "std_reward"
+      - "mean_length"
+      - "std_length"
+      - "coordination_effectiveness"
+
+# Hardware settings
+hardware:
+  device: "auto"  # auto, cpu, cuda
+  num_workers: 4
+  pin_memory: true
+  
+  # GPU settings
+  gpu:
+    enabled: true
+    device_ids: [0]
+    memory_fraction: 0.8
+
+# Security settings
+security:
+  model_encryption: false
+  data_encryption: false
+  access_control: true
+  audit_logging: true
+  
+  # API security
+  api:
+    enabled: false
+    host: "127.0.0.1"
+    port: 8000
+    authentication: true
+    rate_limiting: true
+
